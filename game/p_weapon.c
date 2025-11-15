@@ -765,8 +765,8 @@ void Weapon_RocketLauncher_Fire (edict_t *ent)
 	int		radius_damage;
 
 	damage = 100 + (int)(random() * 20.0);
-	radius_damage = 120;
-	damage_radius = 120;
+	radius_damage = 12;
+	damage_radius = 650;
 	if (is_quad)
 	{
 		damage *= 4;
@@ -1315,7 +1315,7 @@ void weapon_railgun_fire (edict_t *ent)
 	else
 	{
 		damage = 150;
-		kick = 250;
+		kick = 125;
 	}
 
 	if (is_quad)

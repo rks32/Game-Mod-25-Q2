@@ -538,13 +538,39 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 	}
 }
 
+void Rail_Grapple(edict_t* targ, edict_t* inflictor, edict_t* attacker, vec3_t dir, vec3_t point, vec3_t normal, int damage, int knockback, int dflags, int mod)
+{
+	gclient_t* client;
+
+	/*if (!(dflags & DAMAGE_NO_KNOCKBACK))
+	{*/
+		if ((knockback) && targ != SVF_MONSTER /* && (targ->movetype != MOVETYPE_NONE) && (targ->movetype != MOVETYPE_BOUNCE) && (targ->movetype != MOVETYPE_PUSH) && (targ->movetype != MOVETYPE_STOP) */)
+		{
+			vec3_t	kvel;
+			float	mass;
+
+			if (targ->mass < 50)
+				mass = 50;
+			else
+				mass = targ->mass;
+
+			if (targ->client && attacker == targ)
+				VectorScale(dir, 1600.0 * (float)knockback / mass, kvel);	// the rocket jump hack...
+			else
+				VectorScale(dir, 500.0 * (float)knockback / mass, kvel);
+
+			VectorAdd(attacker->velocity, kvel, attacker->velocity);
+		}
+	//}
+}
+
 
 /*
 ============
 T_RadiusDamage
 ============
 */
-void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_t *ignore, float radius, int mod)
+void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_t *ignore, float radius, int mod, int knockback)
 {
 	float	points;
 	edict_t	*ent = NULL;
@@ -572,5 +598,32 @@ void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_
 				T_Damage (ent, inflictor, attacker, dir, inflictor->s.origin, vec3_origin, (int)points, (int)points, DAMAGE_RADIUS, mod);
 			}
 		}
+
+		if (DAMAGE_NO_KNOCKBACK)
+		{
+			if (ent != NULL && (knockback) && (ent->movetype != MOVETYPE_NONE) && (ent->movetype != MOVETYPE_BOUNCE) && (ent->movetype != MOVETYPE_PUSH) && (ent->movetype != MOVETYPE_STOP))
+			{
+				vec3_t	kvel;
+				float	mass;
+
+				if (ent->mass < 50)
+					mass = 50;
+				else
+					mass = ent->mass;
+
+				VectorSubtract(ent->s.origin, inflictor->s.origin, dir);
+				if (ent->client && attacker == ent)
+					VectorScale(dir, 1600.0 * (float)knockback / mass, kvel);	// the rocket jump hack...
+				else
+					VectorScale(dir, 500.0 * (float)knockback / mass, kvel);
+
+				printf("AHH");
+				VectorAdd(ent->velocity, kvel, ent->velocity);
+			}
+		}
 	}
+
+	printf("CALLED");
+
+	
 }
