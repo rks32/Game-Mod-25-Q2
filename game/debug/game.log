@@ -1,0 +1,12 @@
+﻿cl : command line  warning D9035: option 'Gm' has been deprecated and will be removed in a future release
+  g_weapon.c
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(188,10): warning C4101: 'water_start': unreferenced local variable
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(706,10): warning C4101: 'from': unreferenced local variable
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(709,12): warning C4101: 'ignore': unreferenced local variable
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(707,10): warning C4101: 'end': unreferenced local variable
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(710,8): warning C4101: 'mask': unreferenced local variable
+C:\Users\rschr\NJIT\Game-Mod-25-Q2\game\g_weapon.c(786,1): warning C4700: uninitialized local variable 'water' used
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1395,5): warning MSB8012: TargetPath(C:\Users\rschr\NJIT\Game-Mod-25-Q2\debug\game.dll) does not match the Linker's OutputFile property value (C:\Users\rschr\NJIT\Game-Mod-25-Q2\debug\gamex86.dll). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Microsoft\VC\v170\Microsoft.CppBuild.targets(1397,5): warning MSB8012: TargetName(game) does not match the Linker's OutputFile property value (gamex86). This may cause your project to build incorrectly. To correct this, please make sure that $(OutDir), $(TargetName) and $(TargetExt) property values match the value specified in %(Link.OutputFile).
+     Creating library .\..\debug\gamex86.lib and object .\..\debug\gamex86.exp
+  game.vcxproj -> C:\Users\rschr\NJIT\Game-Mod-25-Q2\debug\game.dll
