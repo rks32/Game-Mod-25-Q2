@@ -86,6 +86,11 @@ void ReadLevel (char *filename);
 void InitGame (void);
 void G_RunFrame (void);
 
+FRAMETIME = 0.1;
+
+qboolean canManipulateTime = false;
+qboolean canAffectPlayer = false;
+
 //===================================================================
 
 

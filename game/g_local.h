@@ -70,7 +70,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define FL_RESPAWN				0x80000000	// used for item respawning
 
 
-#define FRAMETIME				0.1
+extern float FRAMETIME;
 
 // memory tags to allow dynamic memory to be cleaned up
 #define	TAG_GAME	765		// clear when unloading the dll
@@ -80,6 +80,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define MELEE_DISTANCE	80
 
 #define BODY_QUEUE_SIZE		8
+
+qboolean canManipulateTime;
+qboolean canAffectPlayer;
 
 typedef enum
 {
@@ -445,6 +448,7 @@ typedef struct
 
 	int			power_armor_type;
 	int			power_armor_power;
+	float		thinktime;
 } monsterinfo_t;
 
 
@@ -1111,3 +1115,8 @@ struct edict_s
 	monsterinfo_t	monsterinfo;
 };
 
+typedef struct {
+	vec3_t origin;
+	vec3_t velocity;
+	vec3_t angles;
+} rewind_state_t;

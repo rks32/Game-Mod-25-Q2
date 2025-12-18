@@ -19,7 +19,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "g_local.h"
 
-
+qboolean teleport = false;
+vec3_t playerPos;
 /*
 =================
 check_dodge
@@ -154,6 +155,12 @@ void blaster_touch(edict_t* self, edict_t* other, cplane_t* plane, csurface_t* s
 			mod = MOD_BLASTER;
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin, plane->normal, self->dmg, 1, DAMAGE_ENERGY, mod);
 	}
+
+	if (self->owner->enemy)
+	{
+		canAffectPlayer = true;
+	}
+
 	else
 	{
 		gi.WriteByte(svc_temp_entity);
@@ -455,16 +462,22 @@ static void Grenade_Explode (edict_t *ent)
 		vec3_t	v;
 		vec3_t	dir;
 
-		VectorAdd (ent->enemy->mins, ent->enemy->maxs, v);
-		VectorMA (ent->enemy->s.origin, 0.5, v, v);
-		VectorSubtract (ent->s.origin, v, v);
-		points = ent->dmg - 0.5 * VectorLength (v);
-		VectorSubtract (ent->enemy->s.origin, ent->s.origin, dir);
+		VectorAdd(ent->enemy->mins, ent->enemy->maxs, v);
+		VectorMA(ent->enemy->s.origin, 0.5, v, v);
+		VectorSubtract(ent->s.origin, v, v);
+		points = ent->dmg - 0.5 * VectorLength(v);
+		VectorSubtract(ent->enemy->s.origin, ent->s.origin, dir);
 		if (ent->spawnflags & 1)
 			mod = MOD_HANDGRENADE;
 		else
 			mod = MOD_GRENADE;
-		T_Damage (ent->enemy, ent, ent->owner, dir, ent->s.origin, vec3_origin, (int)points, (int)points, DAMAGE_RADIUS, mod);
+		T_Damage(ent->enemy, ent, ent->owner, dir, ent->s.origin, vec3_origin, 0, (int)points, DAMAGE_RADIUS, mod);
+
+		if (canManipulateTime == true)
+		{
+			ent->enemy->monsterinfo.thinktime = 10;
+		}
+		gi.dprintf("%d\n", ent->enemy->monsterinfo.thinktime);
 	}
 
 	if (ent->spawnflags & 2)
@@ -473,7 +486,7 @@ static void Grenade_Explode (edict_t *ent)
 		mod = MOD_HG_SPLASH;
 	else
 		mod = MOD_G_SPLASH;
-	T_RadiusDamage(ent, ent->owner, ent->dmg, ent->enemy, ent->dmg_radius, mod);
+	T_RadiusDamage(ent, ent->owner, 0, ent->enemy, ent->dmg_radius, mod);
 
 	VectorMA (ent->s.origin, -0.02, ent->velocity, origin);
 	gi.WriteByte (svc_temp_entity);
@@ -690,6 +703,27 @@ void fire_rocket (edict_t *self, vec3_t start, vec3_t dir, int damage, int speed
 
 	if (self->client)
 		check_dodge (self, rocket->s.origin, dir, speed);
+
+	if (canManipulateTime == true && teleport == false)
+	{
+		VectorCopy(rocket->owner->s.origin, playerPos);
+		gi.dprintf("TEMPORAL LOCATION STORED \n");
+		teleport = true;
+	}
+	else if (canManipulateTime == true && teleport == true)
+	{
+		VectorCopy(playerPos, rocket->owner->s.origin);
+
+		VectorCopy(playerPos, rocket->owner->s.old_origin);
+
+		VectorClear(rocket->owner->velocity);
+
+		gi.linkentity(rocket->owner);
+
+		gi.dprintf("TEMPORAL LOCATION LOADED \n");
+
+		teleport = false;
+	}
 
 	gi.linkentity (rocket);
 }

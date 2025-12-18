@@ -386,6 +386,19 @@ void T_Damage (edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 	if (!targ->takedamage)
 		return;
 
+	if (canAffectPlayer == true)
+	{
+		int randNum = rand() % 25;
+		if (randNum == 1)
+		{
+			for (int i = 0; i < 500; i++)
+			{
+				VectorScale(targ->velocity, .75f, targ->velocity);
+			}	
+		}
+		canAffectPlayer = false;
+	}
+
 	// friendly fire avoidance
 	// if enabled you can't hurt teammates (but you can hurt yourself)
 	// knockback still occurs
@@ -558,6 +571,8 @@ void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_
 		if (!ent->takedamage)
 			continue;
 
+		
+
 		VectorAdd (ent->mins, ent->maxs, v);
 		VectorMA (ent->s.origin, 0.5, v, v);
 		VectorSubtract (inflictor->s.origin, v, v);
@@ -570,6 +585,10 @@ void T_RadiusDamage (edict_t *inflictor, edict_t *attacker, float damage, edict_
 			{
 				VectorSubtract (ent->s.origin, inflictor->s.origin, dir);
 				T_Damage (ent, inflictor, attacker, dir, inflictor->s.origin, vec3_origin, (int)points, (int)points, DAMAGE_RADIUS, mod);
+			}
+			if (ent->enemy)
+			{
+				ent->enemy->monsterinfo.thinktime = 10;
 			}
 		}
 	}

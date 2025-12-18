@@ -22,10 +22,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "g_local.h"
 #include "m_player.h"
 
-
 static qboolean	is_quad;
 static byte		is_silenced;
-
+qboolean fast = false;
+qboolean slow = false;
 
 void weapon_grenade_fire (edict_t *ent, qboolean held);
 
@@ -714,6 +714,17 @@ void weapon_grenadelauncher_fire (edict_t *ent)
 	int		damage = 120;
 	float	radius;
 
+	if (canManipulateTime == false)
+	{
+		canManipulateTime = true;
+		gi.dprintf("TIME MANIPULATION ACTIVE");
+	}
+	else if (canManipulateTime == true)
+	{
+		canManipulateTime = false;
+		gi.dprintf("TIME MANIPULATION INACTIVE");
+	}
+
 	radius = damage+40;
 	if (is_quad)
 		damage *= 4;
@@ -848,6 +859,20 @@ void Weapon_Blaster_Fire (edict_t *ent)
 {
 	int		damage;
 
+	if (canManipulateTime == true && fast == false)
+	{
+		gi.AddCommandString("timescale 4");
+		gi.dprintf("FAST MODE ENABLED\n");
+		fast = true;
+		
+	}
+	else if (canManipulateTime == true && fast == true)
+	{
+		gi.AddCommandString("timescale 1");
+		gi.dprintf("FAST MODE DISABLED\n");
+		fast = false;
+	}
+
 	if (deathmatch->value)
 		damage = 15;
 	else
@@ -960,7 +985,6 @@ void Machinegun_Fire (edict_t *ent)
 	int			kick = 2;
 	vec3_t		offset;
 	int			speed = 1000;
-
 
 	if (!(ent->client->buttons & BUTTON_ATTACK))
 	{
@@ -1312,6 +1336,21 @@ void weapon_railgun_fire (edict_t *ent)
 	int			damage;
 	int			kick;
 	int			speed = 4000;
+
+	if (canManipulateTime == true && slow == false)
+	{
+		FRAMETIME = 0.000001;
+		//gi.AddCommandString("timescale 0.1");
+		gi.dprintf("TIME FROZEN");
+		slow = true;
+	}
+	else if (canManipulateTime == true && slow == true)
+	{
+		FRAMETIME = 0.1;
+		//gi.AddCommandString("timescale 1");
+		gi.dprintf("TIME UNFROZEN");
+		slow = false;
+	}
 
 	if (deathmatch->value)
 	{	// normal damage is too extreme in dm
